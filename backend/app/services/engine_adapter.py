@@ -404,7 +404,22 @@ def get_adapter() -> EngineAdapter:
     global _adapter
     with _lock:
         if _adapter is None:
-            adapter: EngineAdapter = FakeAdapter() if settings.matlab_fake else MatlabAdapter()
+            if settings.matlab_fake:
+                adapter: EngineAdapter = FakeAdapter()
+            else:
+                backend = settings.engine_backend.strip().lower()
+                if backend == "auto":
+                    import importlib.util
+
+                    backend = "matlab" if importlib.util.find_spec("matlab.engine") is not None else "onnx"
+                if backend == "onnx":
+                    from app.services.onnx_engine import OnnxPythonAdapter
+
+                    adapter = OnnxPythonAdapter()
+                elif backend == "matlab":
+                    adapter = MatlabAdapter()
+                else:
+                    raise ValueError(f"Unsupported engine_backend: {settings.engine_backend}")
             adapter.start()
             _adapter = adapter
         return _adapter

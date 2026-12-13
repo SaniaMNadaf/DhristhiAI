@@ -127,13 +127,14 @@ def health():
     elif settings.matlab_fake and state == "up":
         model_loaded = True
 
+    is_onnx = adapter is not None and adapter.__class__.__name__ == "OnnxPythonAdapter"
     overall_ok = (state != "down") and db_ok
     return {
         "status": "ok" if overall_ok else "degraded",
         "backend": "up",
         "database": "up" if db_ok else "down",
-        "engine": "fake" if settings.matlab_fake else "real",
+        "engine": "fake" if settings.matlab_fake else ("onnx_python" if is_onnx else "real"),
         "engine_state": state,
-        "matlab_engine": state if not settings.matlab_fake else "disabled",
+        "matlab_engine": "disabled" if (settings.matlab_fake or is_onnx) else state,
         "model_loaded": model_loaded,
     }

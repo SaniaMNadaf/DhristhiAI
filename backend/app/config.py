@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     api_port: int = 8000
     database_url: str = "sqlite:///./screening.db"
     matlab_fake: bool = True
+    engine_backend: str = "auto"
     jwt_secret: str = ""
     auth_enabled: bool = True
     referable_min_grade: int | None = None
